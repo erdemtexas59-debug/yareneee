@@ -1,0 +1,388 @@
+﻿:root {
+    --bg-day: #f0f9ff;
+    --bg-night: #0f172a;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    transition: background-color 1s ease, color 0.5s ease;
+    scroll-behavior: smooth;
+}
+
+body.mode-day { background-color: var(--bg-day); color: #1e293b; }
+body.mode-night { background-color: var(--bg-night); color: #f1f5f9; }
+
+.font-brand { font-family: 'Lexend', sans-serif; }
+.font-romantic { font-family: 'Dancing Script', cursive; }
+
+#sky-elements {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+}
+
+#floating-quotes {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+}
+
+.floating-quote {
+    position: absolute;
+    font-family: 'Dancing Script', cursive;
+    font-size: 20px;
+    white-space: nowrap;
+    opacity: 0;
+    animation: float-quote 16s linear forwards;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+.mode-day .floating-quote {
+    color: rgba(15, 23, 42, 0.6);
+}
+
+.mode-night .floating-quote {
+    color: rgba(248, 250, 252, 0.5);
+}
+
+#rain-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    overflow: hidden;
+    opacity: 0;
+    transition: opacity 0.6s ease;
+}
+
+.mood-rain #rain-layer {
+    opacity: 1;
+}
+
+.raindrop {
+    position: absolute;
+    width: 2px;
+    height: 14px;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 999px;
+    animation: rain-fall 2.2s linear forwards;
+}
+
+body.mood-rain::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.25);
+    z-index: 1;
+    pointer-events: none;
+}
+
+body.mood-sun::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(circle at 50% 10%, rgba(255, 214, 102, 0.25), rgba(255, 214, 102, 0) 60%);
+    z-index: 1;
+    pointer-events: none;
+}
+
+.star {
+    position: absolute;
+    background: #fde047;
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+    animation: float-up 10s infinite linear;
+}
+
+.cloud {
+    position: absolute;
+    background: white;
+    border-radius: 100px;
+    opacity: 0.8;
+    filter: blur(2px);
+    animation: float-horizontal 20s infinite linear;
+}
+.cloud::before, .cloud::after {
+    content: '';
+    position: absolute;
+    background: inherit;
+    border-radius: 50%;
+}
+.cloud::before { width: 50px; height: 50px; top: -25px; left: 15px; }
+.cloud::after { width: 40px; height: 40px; top: -15px; right: 15px; }
+
+.heart {
+    position: absolute;
+    background: rgba(244, 63, 94, 0.4);
+    transform: rotate(45deg);
+    animation: float-up 8s infinite linear;
+}
+.heart::before, .heart::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    background: inherit;
+    border-radius: 50%;
+}
+.heart::before { top: -50%; left: 0; }
+.heart::after { left: -50%; top: 0; }
+
+@keyframes float-up {
+    0% { transform: translateY(110vh) rotate(0deg) scale(0.5); opacity: 0; }
+    20% { opacity: 0.6; }
+    100% { transform: translateY(-10vh) rotate(360deg) scale(1.2); opacity: 0; }
+}
+
+@keyframes float-horizontal {
+    0% { transform: translateX(-150px); opacity: 0; }
+    10% { opacity: 0.8; }
+    90% { opacity: 0.8; }
+    100% { transform: translateX(110vw); opacity: 0; }
+}
+
+@keyframes float-quote {
+    0% { transform: translateX(-20vw); opacity: 0; }
+    15% { opacity: 0.5; }
+    85% { opacity: 0.5; }
+    100% { transform: translateX(120vw); opacity: 0; }
+}
+
+@keyframes rain-fall {
+    0% { transform: translateY(-10vh); opacity: 0; }
+    10% { opacity: 0.7; }
+    100% { transform: translateY(120vh); opacity: 0; }
+}
+
+.glass {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.mode-day .glass {
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+}
+
+#dynamic-quote {
+    transition: opacity 0.8s ease-in-out;
+}
+
+.hidden { display: none !important; }
+
+.memory-card {
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.memory-card:hover {
+    transform: translateY(-10px);
+}
+.memory-card img {
+    transition: transform 0.6s ease;
+}
+.memory-card:hover img {
+    transform: scale(1.1);
+}
+
+.pet-thanks {
+    animation: pet-thanks 1.2s ease-out forwards;
+}
+
+@keyframes pet-thanks {
+    0% { transform: translateY(10px); opacity: 0; }
+    30% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-8px); opacity: 0; }
+}
+
+.pet-avatar {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 12px;
+    border-radius: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 34px;
+    background: rgba(244, 63, 94, 0.12);
+    border: 1px solid rgba(244, 63, 94, 0.25);
+    animation: pet-float 3.6s ease-in-out infinite;
+}
+
+.pet-avatar.rabbit { animation-duration: 3.1s; }
+.pet-avatar.dog { animation-duration: 4s; }
+
+@keyframes pet-float {
+    0% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+    100% { transform: translateY(0); }
+}
+
+.plant {
+    width: 120px;
+    height: 120px;
+    margin: 0 auto 16px;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 54px;
+    background: rgba(244, 63, 94, 0.1);
+    border: 1px solid rgba(244, 63, 94, 0.2);
+    transition: transform 0.4s ease, filter 0.4s ease, opacity 0.4s ease;
+}
+
+.plant-title {
+    font-family: 'Dancing Script', cursive;
+    font-size: 36px;
+    font-weight: 700;
+    color: #f43f5e;
+    text-shadow: 0 6px 18px rgba(244, 63, 94, 0.35);
+    letter-spacing: 0.5px;
+}
+
+.plans-button {
+    position: fixed;
+    right: 20px;
+    bottom: 24px;
+    z-index: 60;
+    padding: 12px 18px;
+    background: #f43f5e;
+    color: white;
+    border-radius: 999px;
+    font-weight: 700;
+    box-shadow: 0 12px 30px rgba(244, 63, 94, 0.35);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.plans-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 36px rgba(244, 63, 94, 0.4);
+}
+
+.plans-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.4);
+    backdrop-filter: blur(4px);
+}
+
+.plans-card {
+    width: min(820px, 95vw);
+    padding: 24px;
+    border-radius: 24px;
+}
+
+.plans-header {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 16px;
+    align-items: center;
+}
+
+.plans-close {
+    font-size: 20px;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.key-anim {
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    background: rgba(255, 255, 255, 0.15);
+    animation: key-swing 2.8s ease-in-out infinite;
+}
+
+@keyframes key-swing {
+    0% { transform: rotate(0deg); }
+    30% { transform: rotate(-8deg); }
+    60% { transform: rotate(6deg); }
+    100% { transform: rotate(0deg); }
+}
+
+.plans-tabs {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+.plans-tab {
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    font-weight: 600;
+}
+
+.plans-tab.active {
+    background: #f43f5e;
+    color: white;
+    box-shadow: 0 8px 18px rgba(244, 63, 94, 0.35);
+}
+
+.bucket-tabs {
+    display: flex;
+    gap: 10px;
+}
+
+.bucket-tab {
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    font-weight: 600;
+}
+
+.bucket-tab.active {
+    background: #f43f5e;
+    color: white;
+    box-shadow: 0 8px 18px rgba(244, 63, 94, 0.35);
+}
+
+.bucket-done {
+    position: relative;
+}
+
+.bucket-done::after {
+    content: 'TAMAMLANDI';
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.15);
+    color: #10b981;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.plant.bloom {
+    animation: plant-bloom 3s ease-in-out infinite;
+    filter: saturate(1.1);
+    opacity: 1;
+}
+
+.plant.wilt {
+    animation: none;
+    transform: rotate(-6deg);
+    filter: grayscale(0.4);
+    opacity: 0.6;
+}
+
+@keyframes plant-bloom {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+}

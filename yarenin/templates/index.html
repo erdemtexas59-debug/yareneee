@@ -1,0 +1,526 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Erdem & Yaren | Sonsuz Dostluk</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Lexend:wght@400;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body class="overflow-x-hidden">
+
+    <div id="sky-elements"></div>
+    <div id="floating-quotes"></div>
+    <div id="rain-layer"></div>
+    <button id="plans-button" class="plans-button">Yaren'in Gelecek Planı</button>
+    <div id="plans-modal" class="plans-modal hidden">
+        <div class="plans-card glass">
+            <div class="plans-header">
+                <div class="key-anim">🔑</div>
+                <div>
+                    <h3 class="text-3xl font-brand font-bold italic">Yaren'in Gelecek Planı</h3>
+                    <p class="opacity-70">Hayaller burada saklı, destek burada büyür.</p>
+                </div>
+                <button id="plans-close" class="plans-close">✕</button>
+            </div>
+
+            <div class="plans-tabs">
+                <button id="tab-plans" class="plans-tab active">Planlar</button>
+                <button id="tab-wishlist" class="plans-tab">Dilekler</button>
+            </div>
+
+            <div id="plans-add" class="plans-add hidden">
+                <input id="plans-text" type="text" placeholder="Yaren'in hayali..."
+                       class="w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-current placeholder:text-gray-400">
+                <button id="plans-send" class="mt-3 w-full bg-rose-500 text-white py-2.5 rounded-xl font-semibold hover:bg-rose-600 transition shadow-lg">
+                    Plan Ekle
+                </button>
+                <p id="plans-error" class="text-red-400 text-sm hidden font-medium mt-2 text-center">Eklenemedi.</p>
+            </div>
+
+            <div id="plans-list" class="space-y-4 mt-6"></div>
+
+            <div id="wishlist-panel" class="hidden mt-6">
+                <div id="wishlist-add" class="glass rounded-3xl p-5 mb-6 hidden">
+                    <input id="wishlist-text" type="text" placeholder="Örn: Kahve makinesi, kitaplık..."
+                           class="w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-current placeholder:text-gray-400">
+                    <button id="wishlist-send"
+                            class="mt-3 w-full bg-rose-500 text-white py-2.5 rounded-xl font-semibold hover:bg-rose-600 transition shadow-lg">
+                        Listeye Ekle
+                    </button>
+                    <p id="wishlist-error" class="text-red-400 text-sm hidden font-medium mt-2 text-center">Listeye eklenemedi.</p>
+                </div>
+
+                <div id="wishlist-list" class="space-y-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Giriş Ekranı -->
+    <div id="login-overlay" class="fixed inset-0 z-[100] flex items-center justify-center px-6 transition-colors duration-1000 bg-slate-900">
+        <div class="max-w-md w-full glass p-10 rounded-3xl shadow-2xl text-center space-y-6 border border-white/20">
+            <div class="flex justify-center">
+                <div class="w-16 h-16 bg-rose-100 rounded-full flex items-center justify-center text-rose-500">
+                    <i data-lucide="heart" class="w-8 h-8 fill-current"></i>
+                </div>
+            </div>
+            <h2 class="text-3xl font-brand font-bold text-white">Dostluk Girişi</h2>
+            <p class="text-slate-300 opacity-70">Erdem ve Yaren'in ortak dünyasına hoş geldiniz.</p>
+
+            <div class="space-y-4">
+                <input type="text" id="username" placeholder="İsminiz"
+                       class="w-full px-5 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-center text-white placeholder:text-gray-400">
+                <input type="password" id="password" placeholder="Şifreniz"
+                       class="w-full px-5 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-center text-white placeholder:text-gray-400">
+                <button id="login-btn"
+                        class="w-full bg-rose-500 text-white py-3 rounded-xl font-semibold hover:bg-rose-600 transition shadow-lg flex items-center justify-center gap-2">
+                    Giriş Yap <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </button>
+                <p id="login-error" class="text-red-400 text-sm hidden font-medium">Hatalı bilgiler! Lütfen tekrar dene.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ana İçerik -->
+    <div id="main-content" class="hidden">
+        <!-- Navigasyon -->
+        <nav class="fixed top-0 w-full z-50 p-4 md:p-6 flex justify-between items-center glass">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 bg-rose-500 rounded-lg flex items-center justify-center text-white font-bold">EY</div>
+                <h1 class="text-xl font-brand font-bold hidden sm:block">Dostluk Defteri</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="user-display" class="bg-rose-500/20 text-rose-400 px-4 py-1.5 rounded-full text-sm font-semibold border border-rose-500/30"></span>
+                <button id="settings-btn" class="text-gray-400 hover:text-rose-400 transition">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+                <button id="logout-btn" class="text-gray-400 hover:text-red-500 transition">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Kahraman Bölümü (Hero) -->
+        <section class="min-h-screen flex flex-col items-center justify-center px-6 pt-24 text-center">
+            <div class="max-w-3xl space-y-6 z-10">
+                <h2 class="text-4xl md:text-7xl font-brand font-bold">
+                    Gerçek Bir <span class="text-rose-500 italic font-romantic">Dostluk</span><br>
+                    <span id="time-status-text" class="text-2xl opacity-80 block mt-2">Zamanla Güçlenir</span>
+                </h2>
+
+                <div class="min-h-[60px] flex items-center justify-center">
+                    <p id="dynamic-quote" class="text-lg md:text-2xl font-romantic text-rose-400 italic"></p>
+                </div>
+
+                <!-- Dostluk Sayacı -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                    <div class="glass p-4 rounded-2xl">
+                        <span id="count-days" class="text-3xl md:text-4xl font-bold text-rose-500">0</span>
+                        <p class="text-xs uppercase tracking-widest mt-1 opacity-60">Gün</p>
+                    </div>
+                    <div class="glass p-4 rounded-2xl">
+                        <span id="count-hours" class="text-3xl md:text-4xl font-bold text-rose-500">0</span>
+                        <p class="text-xs uppercase tracking-widest mt-1 opacity-60">Saat</p>
+                    </div>
+                    <div class="glass p-4 rounded-2xl">
+                        <span id="count-mins" class="text-3xl md:text-4xl font-bold text-rose-500">0</span>
+                        <p class="text-xs uppercase tracking-widest mt-1 opacity-60">Dakika</p>
+                    </div>
+                    <div class="glass p-4 rounded-2xl">
+                        <span id="count-secs" class="text-3xl md:text-4xl font-bold text-rose-500">0</span>
+                        <p class="text-xs uppercase tracking-widest mt-1 opacity-60">Saniye</p>
+                    </div>
+                </div>
+                <p id="counter-label" class="text-sm italic opacity-60 mt-4">Dostluğumuz başlayalı beri...</p>
+
+                <div class="flex justify-center gap-4 pt-8">
+                    <a href="#personal-zone" class="bg-rose-500 text-white px-8 py-3 rounded-full font-semibold hover:bg-rose-600 transition shadow-lg">Özel Alanım</a>
+                    <a href="#memories" class="bg-white/10 border border-white/20 text-current px-8 py-3 rounded-full font-semibold hover:bg-white/20 transition backdrop-blur-md">Anılarımız</a>
+                    <a href="#messages" class="bg-white/10 border border-white/20 text-current px-8 py-3 rounded-full font-semibold hover:bg-white/20 transition backdrop-blur-md">Anılar Yazalım</a>
+                    <a href="#todos" class="bg-white/10 border border-white/20 text-current px-8 py-3 rounded-full font-semibold hover:bg-white/20 transition backdrop-blur-md">Yapılacaklar</a>
+                    <a href="#confession" class="bg-white/10 border border-white/20 text-current px-8 py-3 rounded-full font-semibold hover:bg-white/20 transition backdrop-blur-md">İtiraf Kapsülü</a>
+                    <a href="#pets" class="bg-white/10 border border-white/20 text-current px-8 py-3 rounded-full font-semibold hover:bg-white/20 transition backdrop-blur-md">Evcil Dostlar</a>
+                    <a href="#plant" class="bg-white/10 border border-white/20 text-current px-8 py-3 rounded-full font-semibold hover:bg-white/20 transition backdrop-blur-md">Çiçek</a>
+                    <a href="#bucketlist" class="bg-white/10 border border-white/20 text-current px-8 py-3 rounded-full font-semibold hover:bg-white/20 transition backdrop-blur-md">Bir Gün Listesi</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Kişisel Alan -->
+        <section id="personal-zone" class="py-24 relative z-10">
+            <div class="max-w-5xl mx-auto px-6">
+                <div id="personal-content" class="rounded-3xl p-8 md:p-12 text-white relative overflow-hidden shadow-2xl">
+                    <!-- Dinamik İçerik -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Ruh Hali Modu -->
+        <section id="mood-mode" class="py-16 relative z-10 hidden">
+            <div class="max-w-3xl mx-auto px-6">
+                <div class="text-center mb-8">
+                    <h3 class="text-3xl font-brand font-bold mb-3 italic">Ruh Hali Modu</h3>
+                    <p class="opacity-60">Yaren için her ruh haline özel iltifatlar.</p>
+                    <div class="w-20 h-1 bg-rose-500 mx-auto mt-3 rounded-full"></div>
+                </div>
+
+                <div class="glass rounded-3xl p-6 md:p-8">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <select id="mood-select"
+                                class="md:col-span-1 w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-current">
+                            <option value="mutlu">Mutlu</option>
+                            <option value="uzgun">Üzgün</option>
+                            <option value="huzurlu">Huzurlu</option>
+                            <option value="depresif">Depresif</option>
+                            <option value="sinirli">Sinirli</option>
+                        </select>
+                        <div id="mood-quote" class="md:col-span-3 glass rounded-2xl p-4 italic text-center opacity-90">
+                            Bir ruh hali seç, sana uygun iltifatı gösterelim.
+                        </div>
+                    </div>
+                    <button id="mood-new"
+                            class="mt-4 w-full bg-rose-500 text-white py-3 rounded-xl font-semibold hover:bg-rose-600 transition shadow-lg">
+                        Yeni Söz Getir
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Anılar Bölümü -->
+        <section id="memories" class="py-24 relative z-10">
+            <div class="max-w-6xl mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h3 class="text-4xl font-brand font-bold mb-4 italic">Bize Özel Anılar</h3>
+                    <p class="opacity-60">Sizin hikayeniz, sizin anılarınız...</p>
+                    <div class="w-24 h-1 bg-rose-500 mx-auto mt-4 rounded-full"></div>
+                </div>
+
+                <div id="captions-editor" class="glass rounded-3xl p-6 md:p-8 mb-10 hidden">
+                    <p class="text-rose-400 font-semibold mb-4 text-center">Fotoğraf Açıklamalarını Düzenle (Tek Sefer)</p>
+                    <div id="captions-list" class="space-y-4"></div>
+                    <button id="captions-save"
+                            class="mt-6 w-full bg-rose-500 text-white py-3 rounded-xl font-semibold hover:bg-rose-600 transition shadow-lg">
+                        Açıklamaları Kaydet
+                    </button>
+                    <p id="captions-status" class="text-emerald-400 text-sm hidden font-medium mt-3 text-center">Açıklamalar kaydedildi.</p>
+                    <p id="captions-error" class="text-red-400 text-sm hidden font-medium mt-3 text-center">Açıklamalar kaydedilemedi.</p>
+                </div>
+
+                <div id="memories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- JavaScript ile doldurulacak -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Anılar Yazı Alanı -->
+        <section id="messages" class="py-24 relative z-10">
+            <div class="max-w-4xl mx-auto px-6">
+                <div class="text-center mb-10">
+                    <h3 class="text-4xl font-brand font-bold mb-4 italic">Anılar Yazalım</h3>
+                    <p class="opacity-60">Herkes bir cümle bıraksın, diğeri görsün.</p>
+                    <div class="w-24 h-1 bg-rose-500 mx-auto mt-4 rounded-full"></div>
+                </div>
+
+                <div class="glass rounded-3xl p-6 md:p-8 mb-10">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <input id="msg-name" type="text" placeholder="İsmin"
+                               class="md:col-span-1 w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-center text-current placeholder:text-gray-400">
+                        <input id="msg-text" type="text" placeholder="Arkadaşlık sözün..."
+                               class="md:col-span-3 w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-current placeholder:text-gray-400">
+                    </div>
+                    <button id="msg-send"
+                            class="mt-4 w-full bg-rose-500 text-white py-3 rounded-xl font-semibold hover:bg-rose-600 transition shadow-lg">
+                        Gönder
+                    </button>
+                    <p id="msg-error" class="text-red-400 text-sm hidden font-medium mt-3 text-center">Mesaj gönderilemedi.</p>
+                </div>
+
+                <div id="messages-list" class="space-y-4">
+                    <!-- Mesajlar buraya gelecek -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Yapılacaklar -->
+        <section id="todos" class="py-24 relative z-10">
+            <div class="max-w-5xl mx-auto px-6">
+                <div class="text-center mb-10">
+                    <h3 class="text-4xl font-brand font-bold mb-4 italic">Yapılacaklar</h3>
+                    <p class="opacity-60">Yaren ve Erdem ayrı ayrı listesini eklesin.</p>
+                    <div class="w-24 h-1 bg-rose-500 mx-auto mt-4 rounded-full"></div>
+                </div>
+
+                <div class="glass rounded-3xl p-6 md:p-8 mb-8">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <input id="todo-name" type="text" placeholder="İsim"
+                               class="md:col-span-1 w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-center text-current placeholder:text-gray-400">
+                        <input id="todo-text" type="text" placeholder="Yapılacak iş..."
+                               class="md:col-span-3 w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-current placeholder:text-gray-400">
+                    </div>
+                    <button id="todo-send"
+                            class="mt-4 w-full bg-rose-500 text-white py-3 rounded-xl font-semibold hover:bg-rose-600 transition shadow-lg">
+                        Ekle
+                    </button>
+                    <p id="todo-error" class="text-red-400 text-sm hidden font-medium mt-3 text-center">Görev eklenemedi.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="text-lg font-semibold mb-3 text-rose-400 text-center">Yaren</h4>
+                        <div id="todos-yaren" class="space-y-3"></div>
+                    </div>
+                    <div>
+                        <h4 class="text-lg font-semibold mb-3 text-rose-400 text-center">Erdem</h4>
+                        <div id="todos-erdem" class="space-y-3"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Düşünceler -->
+        <section id="thoughts" class="py-24 relative z-10 hidden">
+            <div class="max-w-4xl mx-auto px-6">
+                <div class="text-center mb-10">
+                    <h3 class="text-4xl font-brand font-bold mb-4 italic">Sana Dair Düşüncelerim</h3>
+                    <p class="opacity-60">Bu alan sadece sana görünür.</p>
+                    <div class="w-24 h-1 bg-rose-500 mx-auto mt-4 rounded-full"></div>
+                </div>
+
+                <div class="glass rounded-3xl p-6 md:p-8 mb-10">
+                    <textarea id="thought-text" rows="3" placeholder="Duygularını buraya yaz..."
+                              class="w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-current placeholder:text-gray-400"></textarea>
+                    <button id="thought-send"
+                            class="mt-4 w-full bg-rose-500 text-white py-3 rounded-xl font-semibold hover:bg-rose-600 transition shadow-lg">
+                        Kaydet
+                    </button>
+                    <p id="thought-error" class="text-red-400 text-sm hidden font-medium mt-3 text-center">Kaydedilemedi.</p>
+                </div>
+
+                <div id="thoughts-list" class="space-y-4"></div>
+            </div>
+        </section>
+
+        <!-- Evcil Hayvanlar -->
+        <section id="pets" class="py-24 relative z-10">
+            <div class="max-w-5xl mx-auto px-6">
+                <div class="text-center mb-10">
+                    <h3 class="text-4xl font-brand font-bold mb-4 italic">Ortak Evcil Hayvanlar</h3>
+                    <p class="opacity-60">Turşu, Kurabiş ve Paşa'yı birlikte besleyin.</p>
+                    <div class="w-24 h-1 bg-rose-500 mx-auto mt-4 rounded-full"></div>
+                </div>
+
+                <div id="pets-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+                <p id="pets-warning" class="text-red-400 text-sm hidden font-medium mt-4 text-center">Aç kalan hayvanlar var!</p>
+            </div>
+        </section>
+
+        <!-- Çiçek -->
+        <section id="plant" class="py-24 relative z-10">
+            <div class="max-w-3xl mx-auto px-6">
+                <div class="text-center mb-10">
+                    <h3 class="text-4xl font-brand font-bold mb-4 italic">Ortak Çiçek</h3>
+                    <p class="opacity-60">Yaren adlı çiçeği 12 saatte bir sulamayı unutmayın.</p>
+                    <div class="w-24 h-1 bg-rose-500 mx-auto mt-4 rounded-full"></div>
+                </div>
+
+                <div class="glass rounded-3xl p-8 text-center">
+                    <p id="plant-name" class="plant-title mb-3">Yaren</p>
+                    <div id="plant-visual" class="plant bloom">🌸</div>
+                    <p id="plant-status" class="text-sm opacity-80 mb-4">Henüz sulanmadı.</p>
+                    <button id="plant-water"
+                            class="w-full bg-rose-500 text-white py-3 rounded-xl font-semibold hover:bg-rose-600 transition shadow-lg">
+                        Sula
+                    </button>
+                    <p id="plant-warning" class="text-red-400 text-sm hidden font-medium mt-3 text-center">Çiçek susuz kaldı, soluyor!</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Emoji Durum -->
+        <section id="emoji-status" class="py-24 relative z-10">
+            <div class="max-w-4xl mx-auto px-6">
+                <div class="text-center mb-10">
+                    <h3 class="text-4xl font-brand font-bold mb-4 italic">Şu Anki Halim</h3>
+                    <p class="opacity-60">Kelimeler yerine küçük ikonlarla hisset.</p>
+                    <div class="w-24 h-1 bg-rose-500 mx-auto mt-4 rounded-full"></div>
+                </div>
+
+                <div class="glass rounded-3xl p-6 md:p-8 mb-8">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <select id="mood-select-emoji"
+                                class="md:col-span-2 w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-current">
+                            <option value="✨ Mutlu" data-emoji="✨" data-label="Mutlu">✨ Mutlu</option>
+                            <option value="🎧 Müzik dinliyor" data-emoji="🎧" data-label="Müzik dinliyor">🎧 Müzik dinliyor</option>
+                            <option value="📚 Çalışıyor" data-emoji="📚" data-label="Çalışıyor">📚 Çalışıyor</option>
+                            <option value="🛠️ Çalışıyor" data-emoji="🛠️" data-label="Çalışıyor">🛠️ Çalışıyor</option>
+                            <option value="😴 Uykulu" data-emoji="😴" data-label="Uykulu">😴 Uykulu</option>
+                            <option value="😔 Üzgün" data-emoji="😔" data-label="Üzgün">😔 Üzgün</option>
+                            <option value="🌿 Huzurlu" data-emoji="🌿" data-label="Huzurlu">🌿 Huzurlu</option>
+                        </select>
+                        <button id="mood-save-emoji"
+                                class="md:col-span-2 w-full bg-rose-500 text-white py-3 rounded-xl font-semibold hover:bg-rose-600 transition shadow-lg">
+                            Durumu Kaydet
+                        </button>
+                    </div>
+                    <p id="mood-save-status" class="text-emerald-400 text-sm hidden font-medium mt-3 text-center">Durum kaydedildi.</p>
+                </div>
+
+                <div id="mood-notice" class="glass rounded-3xl p-4 text-center text-rose-400 font-semibold hidden"></div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="glass rounded-3xl p-6 text-center">
+                        <p class="opacity-60 text-sm mb-2">Erdem şu an:</p>
+                        <p id="mood-erdem" class="text-2xl font-semibold">—</p>
+                    </div>
+                    <div class="glass rounded-3xl p-6 text-center">
+                        <p class="opacity-60 text-sm mb-2">Yaren şu an:</p>
+                        <p id="mood-yaren" class="text-2xl font-semibold">—</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hava + Mod Paneli -->
+        <section id="weather-mood" class="py-24 relative z-10">
+            <div class="max-w-4xl mx-auto px-6">
+                <div class="text-center mb-10">
+                    <h3 class="text-4xl font-brand font-bold mb-4 italic">Fatsa Havası + Ruh Hali</h3>
+                    <p class="opacity-60">Gerçek hava ile kalbinizin hali birleşiyor.</p>
+                    <div class="w-24 h-1 bg-rose-500 mx-auto mt-4 rounded-full"></div>
+                </div>
+
+                <div class="glass rounded-3xl p-6 md:p-8 text-center">
+                    <p id="weather-status" class="text-lg font-semibold">Hava durumu yükleniyor...</p>
+                    <p id="weather-detail" class="text-sm opacity-70 mt-2">Fatsa, Ordu</p>
+                    <p id="weather-mood-message" class="text-rose-400 font-semibold mt-4"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bir Gün Listesi -->
+        <section id="bucketlist" class="py-24 relative z-10">
+            <div class="max-w-5xl mx-auto px-6">
+                <div class="text-center mb-10">
+                    <h3 class="text-4xl font-brand font-bold mb-4 italic">Bir Gün Mutlaka</h3>
+                    <p class="opacity-60">Şehirler, filmler, hayaller ve daha fazlası.</p>
+                    <div class="w-24 h-1 bg-rose-500 mx-auto mt-4 rounded-full"></div>
+                </div>
+
+                <div class="glass rounded-3xl p-6 md:p-8 mb-8">
+                    <input id="bucket-text" type="text" placeholder="Örn: Paris'e gitmek, şu filmi izlemek..."
+                           class="w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-current placeholder:text-gray-400">
+                    <button id="bucket-send"
+                            class="mt-4 w-full bg-rose-500 text-white py-3 rounded-xl font-semibold hover:bg-rose-600 transition shadow-lg">
+                        Listeye Ekle
+                    </button>
+                    <p id="bucket-error" class="text-red-400 text-sm hidden font-medium mt-3 text-center">Listeye eklenemedi.</p>
+                </div>
+
+                <div class="bucket-tabs">
+                    <button id="bucket-tab-list" class="bucket-tab active">Liste</button>
+                    <button id="bucket-tab-memories" class="bucket-tab">Hatıralar</button>
+                </div>
+
+                <div id="bucket-list" class="space-y-4 mt-6"></div>
+                <div id="bucket-memories" class="space-y-4 mt-6 hidden"></div>
+            </div>
+        </section>
+
+
+        <!-- İtiraf Kapsülü -->
+        <section id="confession" class="py-24 relative z-10">
+            <div class="max-w-3xl mx-auto px-6">
+                <div class="text-center mb-10">
+                    <h3 class="text-4xl font-brand font-bold mb-4 italic">İtiraf Kapsülü</h3>
+                    <p class="opacity-60">İki kapsül: Yaren → Erdem ve Erdem → Yaren.</p>
+                    <div class="w-24 h-1 bg-rose-500 mx-auto mt-4 rounded-full"></div>
+                </div>
+
+                <div id="confession-yaren" class="glass rounded-3xl p-6 md:p-8 mb-6 hidden">
+                    <p class="text-rose-400 font-semibold mb-4 text-center">Yaren → Erdem</p>
+                    <textarea id="confession-text" rows="5" placeholder="Erdem'e itirafını yaz..."
+                              class="w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-current placeholder:text-gray-400"></textarea>
+                    <input id="confession-pass" type="password" placeholder="Kapsül Şifresi"
+                           class="mt-4 w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-current placeholder:text-gray-400">
+                    <button id="confession-save"
+                            class="mt-4 w-full bg-rose-500 text-white py-3 rounded-xl font-semibold hover:bg-rose-600 transition shadow-lg">
+                        Kapsülü Kaydet
+                    </button>
+                    <p id="confession-save-status" class="text-emerald-400 text-sm hidden font-medium mt-3 text-center">Kapsül kaydedildi.</p>
+                    <p id="confession-save-error" class="text-red-400 text-sm hidden font-medium mt-3 text-center">Kapsül kaydedilemedi.</p>
+                </div>
+
+                <div id="confession-erdem" class="glass rounded-3xl p-6 md:p-8 mb-6 hidden">
+                    <p class="text-rose-400 font-semibold mb-4 text-center">Erdem → Yaren</p>
+                    <textarea id="confession-text-erdem" rows="5" placeholder="Yaren'e itirafını yaz..."
+                              class="w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-current placeholder:text-gray-400"></textarea>
+                    <input id="confession-pass-erdem" type="password" placeholder="Kapsül Şifresi"
+                           class="mt-4 w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-current placeholder:text-gray-400">
+                    <button id="confession-save-erdem"
+                            class="mt-4 w-full bg-rose-500 text-white py-3 rounded-xl font-semibold hover:bg-rose-600 transition shadow-lg">
+                        Kapsülü Kaydet
+                    </button>
+                    <p id="confession-save-status-erdem" class="text-emerald-400 text-sm hidden font-medium mt-3 text-center">Kapsül kaydedildi.</p>
+                    <p id="confession-save-error-erdem" class="text-red-400 text-sm hidden font-medium mt-3 text-center">Kapsül kaydedilemedi.</p>
+                </div>
+
+                <div id="confession-open-erdem" class="glass rounded-3xl p-6 md:p-8 mb-6 hidden">
+                    <p class="text-rose-400 font-semibold mb-4 text-center">Yaren için</p>
+                    <input id="confession-open-pass" type="password" placeholder="Kapsül Şifresi"
+                           class="w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-current placeholder:text-gray-400">
+                    <button id="confession-open"
+                            class="mt-4 w-full bg-rose-500 text-white py-3 rounded-xl font-semibold hover:bg-rose-600 transition shadow-lg">
+                        Kapsülü Aç
+                    </button>
+                    <p id="confession-error" class="text-red-400 text-sm hidden font-medium mt-3 text-center">Şifre yanlış.</p>
+                </div>
+
+                <div id="confession-content-yaren" class="hidden glass rounded-3xl p-8 text-center">
+                    <p class="text-2xl font-romantic text-rose-400 italic mb-4">Yaren'den Erdem'e</p>
+                    <p id="confession-display" class="opacity-80 leading-relaxed"></p>
+                </div>
+
+                <div id="confession-content-erdem" class="hidden glass rounded-3xl p-8 text-center">
+                    <p class="text-2xl font-romantic text-rose-400 italic mb-4">Erdem'den Yaren'e</p>
+                    <p id="confession-display-erdem" class="opacity-80 leading-relaxed"></p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-12 text-center relative z-10 border-t border-white/10">
+            <p class="font-romantic text-4xl text-rose-500 mb-2">Erdem & Yaren</p>
+            <p class="opacity-50 text-sm">Dostluk paylaşıldıkça güzelleşir.</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+
+    <div id="settings-modal" class="plans-modal hidden">
+        <div class="plans-card glass">
+            <div class="plans-header">
+                <div class="key-anim">⚙️</div>
+                <div>
+                    <h3 class="text-3xl font-brand font-bold italic">Ayarlar</h3>
+                    <p class="opacity-70">Şifreni buradan değiştirebilirsin.</p>
+                </div>
+                <button id="settings-close" class="plans-close">✕</button>
+            </div>
+
+            <div class="mt-6">
+                <input id="pw-current" type="password" placeholder="Mevcut şifre"
+                       class="w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-current placeholder:text-gray-400">
+                <input id="pw-new" type="password" placeholder="Yeni şifre"
+                       class="mt-3 w-full px-4 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-current placeholder:text-gray-400">
+                <button id="pw-save" class="mt-3 w-full bg-rose-500 text-white py-2.5 rounded-xl font-semibold hover:bg-rose-600 transition shadow-lg">
+                    Şifreyi Güncelle
+                </button>
+                <p id="pw-status" class="text-emerald-400 text-sm hidden font-medium mt-2 text-center">Şifre güncellendi.</p>
+                <p id="pw-error" class="text-red-400 text-sm hidden font-medium mt-2 text-center">Şifre güncellenemedi.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

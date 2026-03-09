@@ -1,0 +1,16 @@
+{
+  "erdem": {
+    "pass": "2000",
+    "title": "Erdem'in Macera İstasyonu",
+    "msg": "Selam Erdem! Senin sarsılmaz güvenin ve desteğin bu dostluğun temel taşı. Gece veya gündüz, her zaman buradayız.",
+    "color": "linear-gradient(135deg, #1e40af, #3b82f6)",
+    "icon": "shield"
+  },
+  "yaren": {
+    "pass": "yaren",
+    "title": "Yaren'in İlham Bahçesi",
+    "msg": "Hoş geldin Yaren! Enerjin ve neşenle bu dostluğu her gün yeniden parlatıyorsun. Seninle her an bir macera.",
+    "color": "linear-gradient(135deg, #be185d, #f43f5e)",
+    "icon": "sparkles"
+  }
+}

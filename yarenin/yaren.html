@@ -1,0 +1,439 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Erdem & Yaren | Sonsuz Dostluk</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Lexend:wght@400;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg-day: #f0f9ff;
+            --bg-night: #0f172a;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background-color 1s ease, color 0.5s ease;
+            scroll-behavior: smooth;
+        }
+
+        body.mode-day { background-color: var(--bg-day); color: #1e293b; }
+        body.mode-night { background-color: var(--bg-night); color: #f1f5f9; }
+
+        .font-brand { font-family: 'Lexend', sans-serif; }
+        .font-romantic { font-family: 'Dancing Script', cursive; }
+
+        #sky-elements {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .star {
+            position: absolute;
+            background: #fde047;
+            clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);
+            animation: float-up 10s infinite linear;
+        }
+
+        .cloud {
+            position: absolute;
+            background: white;
+            border-radius: 100px;
+            opacity: 0.8;
+            filter: blur(2px);
+            animation: float-horizontal 20s infinite linear;
+        }
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: inherit;
+            border-radius: 50%;
+        }
+        .cloud::before { width: 50px; height: 50px; top: -25px; left: 15px; }
+        .cloud::after { width: 40px; height: 40px; top: -15px; right: 15px; }
+
+        .heart {
+            position: absolute;
+            background: rgba(244, 63, 94, 0.4);
+            transform: rotate(45deg);
+            animation: float-up 8s infinite linear;
+        }
+        .heart::before, .heart::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: inherit;
+            border-radius: 50%;
+        }
+        .heart::before { top: -50%; left: 0; }
+        .heart::after { left: -50%; top: 0; }
+
+        @keyframes float-up {
+            0% { transform: translateY(110vh) rotate(0deg) scale(0.5); opacity: 0; }
+            20% { opacity: 0.6; }
+            100% { transform: translateY(-10vh) rotate(360deg) scale(1.2); opacity: 0; }
+        }
+
+        @keyframes float-horizontal {
+            0% { transform: translateX(-150px); opacity: 0; }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% { transform: translateX(110vw); opacity: 0; }
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .mode-day .glass {
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        #dynamic-quote {
+            transition: opacity 0.8s ease-in-out;
+        }
+
+        .hidden { display: none !important; }
+
+        .memory-card {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .memory-card:hover {
+            transform: translateY(-10px);
+        }
+        .memory-card img {
+            transition: transform 0.6s ease;
+        }
+        .memory-card:hover img {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <div id="sky-elements"></div>
+
+    <!-- Giriş Ekranı -->
+    <div id="login-overlay" class="fixed inset-0 z-[100] flex items-center justify-center px-6 transition-colors duration-1000 bg-slate-900">
+        <div class="max-w-md w-full glass p-10 rounded-3xl shadow-2xl text-center space-y-6 border border-white/20">
+            <div class="flex justify-center">
+                <div class="w-16 h-16 bg-rose-100 rounded-full flex items-center justify-center text-rose-500">
+                    <i data-lucide="heart" class="w-8 h-8 fill-current"></i>
+                </div>
+            </div>
+            <h2 class="text-3xl font-brand font-bold text-white">Dostluk Girişi</h2>
+            <p class="text-slate-300 opacity-70">Erdem ve Yaren'in ortak dünyasına hoş geldiniz.</p>
+            
+            <div class="space-y-4">
+                <input type="text" id="username" placeholder="İsminiz" 
+                       class="w-full px-5 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-center text-white placeholder:text-gray-400">
+                <input type="password" id="password" placeholder="Şifreniz" 
+                       class="w-full px-5 py-3 rounded-xl border border-white/20 focus:outline-none focus:ring-2 focus:ring-rose-400 bg-white/10 text-center text-white placeholder:text-gray-400">
+                <button onclick="checkLogin()" 
+                        class="w-full bg-rose-500 text-white py-3 rounded-xl font-semibold hover:bg-rose-600 transition shadow-lg flex items-center justify-center gap-2">
+                    Giriş Yap <i data-lucide="sparkles" class="w-4 h-4"></i>
+                </button>
+                <p id="login-error" class="text-red-400 text-sm hidden font-medium">Hatalı bilgiler! Lütfen tekrar dene.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ana İçerik -->
+    <div id="main-content" class="hidden">
+        <!-- Navigasyon -->
+        <nav class="fixed top-0 w-full z-50 p-4 md:p-6 flex justify-between items-center glass">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 bg-rose-500 rounded-lg flex items-center justify-center text-white font-bold">EY</div>
+                <h1 class="text-xl font-brand font-bold hidden sm:block">Dostluk Defteri</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="user-display" class="bg-rose-500/20 text-rose-400 px-4 py-1.5 rounded-full text-sm font-semibold border border-rose-500/30"></span>
+                <button onclick="logout()" class="text-gray-400 hover:text-red-500 transition">
+                    <i data-lucide="log-out" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Kahraman Bölümü (Hero) -->
+        <section class="min-h-screen flex flex-col items-center justify-center px-6 pt-24 text-center">
+            <div class="max-w-3xl space-y-6 z-10">
+                <h2 class="text-4xl md:text-7xl font-brand font-bold">
+                    Gerçek Bir <span class="text-rose-500 italic font-romantic">Dostluk</span><br>
+                    <span id="time-status-text" class="text-2xl opacity-80 block mt-2">Zamanla Güçlenir</span>
+                </h2>
+                
+                <div class="min-h-[60px] flex items-center justify-center">
+                    <p id="dynamic-quote" class="text-lg md:text-2xl font-romantic text-rose-400 italic"></p>
+                </div>
+
+                <!-- Dostluk Sayacı -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
+                    <div class="glass p-4 rounded-2xl">
+                        <span id="count-days" class="text-3xl md:text-4xl font-bold text-rose-500">0</span>
+                        <p class="text-xs uppercase tracking-widest mt-1 opacity-60">Gün</p>
+                    </div>
+                    <div class="glass p-4 rounded-2xl">
+                        <span id="count-hours" class="text-3xl md:text-4xl font-bold text-rose-500">0</span>
+                        <p class="text-xs uppercase tracking-widest mt-1 opacity-60">Saat</p>
+                    </div>
+                    <div class="glass p-4 rounded-2xl">
+                        <span id="count-mins" class="text-3xl md:text-4xl font-bold text-rose-500">0</span>
+                        <p class="text-xs uppercase tracking-widest mt-1 opacity-60">Dakika</p>
+                    </div>
+                    <div class="glass p-4 rounded-2xl">
+                        <span id="count-secs" class="text-3xl md:text-4xl font-bold text-rose-500">0</span>
+                        <p class="text-xs uppercase tracking-widest mt-1 opacity-60">Saniye</p>
+                    </div>
+                </div>
+                <p id="counter-label" class="text-sm italic opacity-60 mt-4">Dostluğumuz başlayalı beri...</p>
+
+                <div class="flex justify-center gap-4 pt-8">
+                    <a href="#personal-zone" class="bg-rose-500 text-white px-8 py-3 rounded-full font-semibold hover:bg-rose-600 transition shadow-lg">Özel Alanım</a>
+                    <a href="#memories" class="bg-white/10 border border-white/20 text-current px-8 py-3 rounded-full font-semibold hover:bg-white/20 transition backdrop-blur-md">Anılarımız</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Kişisel Alan -->
+        <section id="personal-zone" class="py-24 relative z-10">
+            <div class="max-w-5xl mx-auto px-6">
+                <div id="personal-content" class="rounded-3xl p-8 md:p-12 text-white relative overflow-hidden shadow-2xl">
+                    <!-- Dinamik İçerik -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Anılar Bölümü -->
+        <section id="memories" class="py-24 relative z-10">
+            <div class="max-w-6xl mx-auto px-6">
+                <div class="text-center mb-16">
+                    <h3 class="text-4xl font-brand font-bold mb-4 italic">Bize Özel Anılar</h3>
+                    <p class="opacity-60">Sizin hikayeniz, sizin anılarınız...</p>
+                    <div class="w-24 h-1 bg-rose-500 mx-auto mt-4 rounded-full"></div>
+                </div>
+                
+                <div id="memories-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- JavaScript ile doldurulacak -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="py-12 text-center relative z-10 border-t border-white/10">
+            <p class="font-romantic text-4xl text-rose-500 mb-2">Erdem & Yaren</p>
+            <p class="opacity-50 text-sm">Dostluk paylaşıldıkça güzelleşir.</p>
+        </footer>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Kullanıcı verileri
+        const users = {
+            'erdem': {
+                pass: '2000',
+                title: "Erdem'in Macera İstasyonu",
+                msg: "Selam Erdem! Senin sarsılmaz güvenin ve desteğin bu dostluğun temel taşı. Gece veya gündüz, her zaman buradayız.",
+                color: "linear-gradient(135deg, #1e40af, #3b82f6)",
+                icon: "shield"
+            },
+            'yaren': {
+                pass: '2003',
+                title: "Yaren'in İlham Bahçesi",
+                msg: "Hoş geldin Yaren! Enerjin ve neşenle bu dostluğu her gün yeniden parlatıyorsun. Seninle her an bir macera.",
+                color: "linear-gradient(135deg, #be185d, #f43f5e)",
+                icon: "sparkles"
+            }
+        };
+
+        // Otomatik değişen sözler
+        const quotes = [
+            "Dostluk, iki bedende yaşayan bir ruhtur.",
+            "Gerçek dostluk, sessizlikte bile anlaşabilmektir.",
+            "Seninle geçen her saniye, biriktirdiğimiz en güzel anı.",
+            "Dostluk, dünyayı bir arada tutan tek bağdır.",
+            "Yollarımız ayrılsa da kalplerimiz her zaman bir.",
+            "En karanlık gecede bile dostluğun ışığı yolumuzu aydınlatır.",
+            "Birlikte gülmek, dünyadaki en güzel melodi.",
+            "Senin gibi bir dosta sahip olmak, hayatın en büyük hediyesi.",
+            "Dostluk, paylaştıkça çoğalan bir mucizedir.",
+            "Zaman geçer, her şey değişir ama bu bağ hep aynı kalır."
+        ];
+
+        // --- FOTOÄRAFLARI BURADAN EKLEYEBİLİRSİN ---
+        // 'url' kısmına kendi fotoğraf linklerini yapıştır.
+        // Bilgisayarındaki bir fotoğrafsa 'img/foto1.jpg' gibi yolunu yazabilirsin.
+        const memoriesData = [
+            { title: "İlk Anımız", url: "https://images.unsplash.com/photo-1517486808906-6ca8b3f04844?q=80&w=800" },
+            { title: "Gülümseme", url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=800" },
+            { title: "Yolculuk", url: "https://images.unsplash.com/photo-1475483768296-6163e08872a1?q=80&w=800" },
+            { title: "Ortak Hedef", url: "https://images.unsplash.com/photo-1516627145497-ae6968895b74?q=80&w=800" },
+            { title: "Mutlu Gün", url: "https://images.unsplash.com/photo-1522673607200-1648832cee98?q=80&w=800" },
+            { title: "Sonsuzluk", url: "https://images.unsplash.com/photo-1518199266791-7399494a6911?q=80&w=800" }
+        ];
+
+        const friendshipStart = new Date('2025-08-27T00:00:00');
+
+        function checkLogin() {
+            const userIn = document.getElementById('username').value.toLowerCase().trim();
+            const passIn = document.getElementById('password').value;
+            const errorMsg = document.getElementById('login-error');
+
+            if (users[userIn] && users[userIn].pass === passIn) {
+                document.getElementById('login-overlay').classList.add('hidden');
+                document.getElementById('main-content').classList.remove('hidden');
+                renderPersonal(userIn);
+                renderMemories(); // Anıları yükle
+                initDynamicFeatures();
+            } else {
+                errorMsg.classList.remove('hidden');
+            }
+        }
+
+        function renderMemories() {
+            const grid = document.getElementById('memories-grid');
+            grid.innerHTML = memoriesData.map((item, index) => `
+                <div class="memory-card glass rounded-3xl overflow-hidden shadow-xl border border-white/20">
+                    <div class="h-64 overflow-hidden">
+                        <img src="${item.url}" alt="${item.title}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-6 text-center">
+                        <h4 class="text-xl font-bold mb-1">${item.title}</h4>
+                        <p class="text-rose-500 text-xs font-semibold mb-2 uppercase tracking-tighter">Hatıra #${index + 1}</p>
+                        <p class="opacity-70 italic text-sm">Sadece size aittir.</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderPersonal(user) {
+            const data = users[user];
+            document.getElementById('user-display').innerText = `Dost: ${user.charAt(0).toUpperCase() + user.slice(1)}`;
+            const container = document.getElementById('personal-content');
+            container.style.background = data.color;
+            container.innerHTML = `
+                <div class="relative z-10 flex flex-col md:flex-row items-center gap-8">
+                    <div class="w-20 h-20 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur-md border border-white/30">
+                        <i data-lucide="${data.icon}" class="w-10 h-10"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-3xl font-brand font-bold mb-3">${data.title}</h3>
+                        <p class="text-white/90 text-lg leading-relaxed italic">"${data.msg}"</p>
+                    </div>
+                </div>
+            `;
+            lucide.createIcons();
+        }
+
+        const MAX_SKY_ELEMENTS = 40;
+        const MAX_HEART_ELEMENTS = 20;
+
+        function initDynamicFeatures() {
+            updateMode();
+            setInterval(updateMode, 5 * 60 * 1000);
+            setInterval(updateCounter, 1000);
+            updateCounter();
+            startQuoteRotation();
+            setInterval(() => createWeatherElement(), 1500);
+            setInterval(() => createHeart(), 2500);
+        }
+
+        function startQuoteRotation() {
+            const quoteEl = document.getElementById('dynamic-quote');
+            let index = 0;
+            const updateQuote = () => {
+                quoteEl.style.opacity = 0;
+                setTimeout(() => {
+                    quoteEl.innerText = quotes[index];
+                    quoteEl.style.opacity = 1;
+                    index = (index + 1) % quotes.length;
+                }, 800);
+            };
+            updateQuote();
+            setInterval(updateQuote, 5000);
+        }
+
+        function updateMode() {
+            const hours = new Date().getHours();
+            const isNight = hours >= 18 || hours < 8;
+            const body = document.body;
+            const statusText = document.getElementById('time-status-text');
+            if (isNight) {
+                body.className = 'mode-night overflow-x-hidden';
+                statusText.innerText = "Yıldızların Altında Bir Dostluk";
+            } else {
+                body.className = 'mode-day overflow-x-hidden';
+                statusText.innerText = "Güneşin Işığıyla Parlayan Dostluk";
+            }
+        }
+
+        function createWeatherElement() {
+            const hours = new Date().getHours();
+            const isNight = hours >= 18 || hours < 8;
+            const sky = document.getElementById('sky-elements');
+            const el = document.createElement('div');
+            if (sky.childElementCount > MAX_SKY_ELEMENTS) {
+                const first = sky.firstElementChild;
+                if (first) first.remove();
+            }
+            if (isNight) {
+                el.className = 'star';
+                const size = Math.random() * 8 + 4;
+                el.style.width = `${size}px`; el.style.height = `${size}px`;
+                el.style.left = Math.random() * 100 + 'vw'; el.style.top = '100vh';
+            } else {
+                el.className = 'cloud';
+                const width = Math.random() * 100 + 100;
+                el.style.width = `${width}px`; el.style.height = `${width/2.5}px`;
+                el.style.left = '-150px'; el.style.top = (Math.random() * 40) + 'vh';
+            }
+            sky.appendChild(el);
+            setTimeout(() => el.remove(), 20000);
+        }
+
+        function createHeart() {
+            const sky = document.getElementById('sky-elements');
+            const heart = document.createElement('div');
+            if (sky.querySelectorAll('.heart').length > MAX_HEART_ELEMENTS) {
+                const firstHeart = sky.querySelector('.heart');
+                if (firstHeart) firstHeart.remove();
+            }
+            heart.className = 'heart';
+            const size = Math.random() * 10 + 10;
+            heart.style.width = `${size}px`; heart.style.height = `${size}px`;
+            heart.style.left = Math.random() * 100 + 'vw'; heart.style.top = '100vh';
+            heart.style.animationDuration = (Math.random() * 4 + 6) + 's';
+            sky.appendChild(heart);
+            setTimeout(() => heart.remove(), 10000);
+        }
+
+        function updateCounter() {
+            const now = new Date();
+            const diff = now - friendshipStart;
+            const label = document.getElementById('counter-label');
+            const absDiff = Math.abs(diff);
+            const days = Math.floor(absDiff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((absDiff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const mins = Math.floor((absDiff % (1000 * 60 * 60)) / (1000 * 60));
+            const secs = Math.floor((absDiff % (1000 * 60)) / 1000);
+            if (diff < 0) label.innerText = "Büyük buluşmaya kalan süre...";
+            else label.innerText = "Dostluğumuz başlayalı beri...";
+            document.getElementById('count-days').innerText = days;
+            document.getElementById('count-hours').innerText = hours;
+            document.getElementById('count-mins').innerText = mins;
+            document.getElementById('count-secs').innerText = secs;
+        }
+
+        function logout() { location.reload(); }
+    </script>
+</body>
+</html>
